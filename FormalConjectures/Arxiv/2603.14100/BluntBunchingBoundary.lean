@@ -41,7 +41,7 @@ local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 /-- The customization region $\Omega_2$ consists of types in the closed domain that are the
 only members of their allocation fibers. -/
 def customizationRegion (X : Set Plane) (u : Plane → ℝ) : Set Plane :=
-  {x ∈ closure X | leaf X u x = {x}}
+  Arxiv.«2412.15505».Planar.customizationRegion X u
 
 /-- The blunt-bunching region $X_1^0$ consists of interior types whose one-dimensional
 allocation fibers meet the fixed boundary at least twice. -/

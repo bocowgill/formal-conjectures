@@ -18,7 +18,7 @@ module
 public import FormalConjecturesUtil
 
 /-!
-# Stray bunches in the planar Rochet–Choné model
+# Tame and stray bunches in the planar Rochet–Choné model
 
 Buyers' types are uniform on a bounded convex planar domain. A buyer of type $x$ values
 product $q$ at $x \cdot q$, and the monopolist produces it at cost $\lVert q\rVert^2/2$.
@@ -27,7 +27,7 @@ product $q$ at $x \cdot q$, and the monopolist produces it at cost $\lVert q\rVe
 
 * R. J. McCann, C. Rankin, and K. S. Zhang,
   [The monopolist's free boundary problem in the plane](https://arxiv.org/abs/2412.15505v4),
-  equation (1) and §1.2.
+  equation (1) and §1.2, including the open problem following Theorem 1.3.
 -/
 
 @[expose] public section
@@ -63,6 +63,11 @@ def allocationFiber (X : Set Plane) (u : Plane → ℝ) (q : Plane) : Set Plane 
 /-- The allocation fiber containing the type $x$ in the closed domain. -/
 def leaf (X : Set Plane) (u : Plane → ℝ) (x : Plane) : Set Plane :=
   allocationFiber X u (gradientWithin u (closure X) x)
+
+/-- The customization region $\Omega_2$ consists of types in the closed domain that are the
+only members of their allocation fibers. -/
+def customizationRegion (X : Set Plane) (u : Plane → ℝ) : Set Plane :=
+  {x ∈ closure X | leaf X u x = {x}}
 
 /-- The bunching region consists of types whose allocation fiber has affine dimension one. -/
 def bunchingRegion (X : Set Plane) (u : Plane → ℝ) : Set Plane :=
@@ -100,6 +105,24 @@ stray bunches has zero area, as conjectured in §1.2. -/
 theorem stray_bunching_volume_zero (X : Set Plane) (hX : IsTypeDomain X) (u : Plane → ℝ)
     (hu : IsMinimizer X u) (hc : ContDiffOn ℝ 1 u (closure X)) :
     volume (strayBunchingRegion X u) = 0 := by
+  sorry
+
+/-- At the fixed-boundary endpoint $x_0$ of a tame bunch through a free-boundary point $x_1$,
+the bunch length $D(x)=\operatorname{diam}(\tilde{x})$ is Lipschitz on
+$B_\varepsilon(x_0)\cap\partial X$ for some $\varepsilon>0$. The minimizer is $C^1$ on the
+closed domain and $C^{1,1}$ near the entire bunch. This is the open problem following
+Theorem 1.3. -/
+@[category research open, AMS 35 49 91]
+theorem tame_bunch_length_locally_lipschitz (X : Set Plane) (hOpen : IsOpen X)
+    (hBounded : Bornology.IsBounded X) (hConvex : Convex ℝ X) (u : Plane → ℝ)
+    (hu : IsMinimizer X u) (hc : ContDiffOn ℝ 1 u (closure X)) (x₀ x₁ : Plane)
+    (hx₁ : x₁ ∈ frontier (bunchingRegion X u) ∩ frontier (customizationRegion X u) ∩ X)
+    (ht : x₁ ∈ tameBunchingRegion X u) (hEnd : leaf X u x₁ ∩ frontier X = {x₀})
+    (hray : ∃ r > 0, ∃ K,
+      LipschitzOnWith K (gradientWithin u (closure X))
+        {y ∈ closure X | Metric.infDist y (leaf X u x₁) < r}) :
+    ∃ ε > 0, ∃ K,
+      LipschitzOnWith K (fun x ↦ Metric.diam (leaf X u x)) (Metric.ball x₀ ε ∩ frontier X) := by
   sorry
 
 end Arxiv.«2412.15505».Planar

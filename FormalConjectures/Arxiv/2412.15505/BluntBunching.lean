@@ -16,6 +16,7 @@ limitations under the License.
 module
 
 public import FormalConjecturesUtil
+public import FormalConjectures.Arxiv.«2412.15505».PlanarBunching
 
 /-!
 # Bunching in the Rochet–Choné square model
@@ -31,7 +32,7 @@ equations (1) and (11) and Remarks 1.4, 1.9, and 7.7.
 
 @[expose] public section
 
-open MeasureTheory Set
+open Set
 open scoped ENNReal
 
 namespace Arxiv.«2412.15505»
@@ -44,16 +45,15 @@ def square (a : ℝ) : Set Plane := {x | ∀ i, a < x i ∧ x i < a + 1}
 /-- The admissible indirect utilities are nonnegative, convex, and lower semicontinuous on the
 closed square. -/
 def IsAdmissible (a : ℝ) (u : Plane → ℝ) : Prop :=
-  (∀ x ∈ closure (square a), 0 ≤ u x) ∧
-    ConvexOn ℝ (closure (square a)) u ∧ LowerSemicontinuousOn u (closure (square a))
+  Planar.IsAdmissible (square a) u
 
 /-- The nonnegative objective in equation (1), integrated over the open square. -/
 noncomputable def objective (a : ℝ) (u : Plane → ℝ) : ℝ≥0∞ :=
-  ∫⁻ x in square a, ENNReal.ofReal (‖gradient u x - x‖ ^ 2 / 2 + u x)
+  Planar.objective (square a) u
 
 /-- An admissible utility that minimizes the objective among all admissible utilities. -/
 def IsMinimizer (a : ℝ) (u : Plane → ℝ) : Prop :=
-  IsAdmissible a u ∧ IsMinOn (objective a) {v | IsAdmissible a v} u
+  Planar.IsMinimizer (square a) u
 
 /-- The $C^{1,1}$ condition up to the boundary, expressed using derivatives within the closed
 square. -/
@@ -63,7 +63,7 @@ def HasBoundaryRegularity (a : ℝ) (u : Plane → ℝ) : Prop :=
 
 /-- The types in the closed square that receive allocation $q$. -/
 def allocationFiber (a : ℝ) (u : Plane → ℝ) (q : Plane) : Set Plane :=
-  {x ∈ closure (square a) | gradientWithin u (closure (square a)) x = q}
+  Planar.allocationFiber (square a) u q
 
 /-- Blunt bunching occurs when a one-dimensional fiber of the allocation meets the boundary in
 exactly two points. -/

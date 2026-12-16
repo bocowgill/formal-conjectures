@@ -18,7 +18,7 @@ module
 public import FormalConjecturesUtil
 
 /-!
-# Tame and stray bunches in the planar Rochet–Choné model
+# Boundary regularity and bunching in the planar Rochet–Choné model
 
 Buyers' types are uniform on a bounded convex planar domain. A buyer of type $x$ values
 product $q$ at $x \cdot q$, and the monopolist produces it at cost $\lVert q\rVert^2/2$.
@@ -27,7 +27,9 @@ product $q$ at $x \cdot q$, and the monopolist produces it at cost $\lVert q\rVe
 
 * R. J. McCann, C. Rankin, and K. S. Zhang,
   [The monopolist's free boundary problem in the plane](https://arxiv.org/abs/2412.15505v4),
-  equation (1) and §1.2, including the open problem following Theorem 1.3.
+  equation (1), §1.2, and Remark 1.9.
+* S. Chen, A. Figalli, and Y. R.-Y. Zhang, [Global regularity and free boundary geometry in the
+  planar Choné–Rochet model](https://arxiv.org/abs/2603.21196v1), Theorem 1.1.
 -/
 
 @[expose] public section
@@ -98,6 +100,15 @@ def strayBunchingRegion (X : Set Plane) (u : Plane → ℝ) : Set Plane :=
   {x ∈ bunchingRegion X u | ∃ x₀ n, leaf X u x ∩ frontier X = {x₀} ∧
     IsOutwardUnitNormal X x₀ n ∧ (∀ m, IsOutwardUnitNormal X x₀ m → m = n) ∧
       ⟪gradientWithin u (closure X) x₀ - x₀, n⟫ = 0}
+
+/-- Is every minimizer on a nonempty bounded open convex planar domain $X$ of class $C^1$
+on $\overline{X}$? Chen, Figalli, and Zhang state this in Theorem 1.1. In Remark 1.9, McCann,
+Rankin, and Zhang identify a gap in the boundary estimate used in the proof. -/
+@[category research open, question, AMS 35 49 91]
+theorem global_c1_boundary_regularity (X : Set Plane) (hNonempty : X.Nonempty)
+    (hOpen : IsOpen X) (hBounded : Bornology.IsBounded X) (hConvex : Convex ℝ X)
+    (u : Plane → ℝ) (hu : IsMinimizer X u) : ContDiffOn ℝ 1 u (closure X) := by
+  sorry
 
 /-- For a minimizer that is $C^1$ up to the boundary of a planar type domain, the union of
 stray bunches has zero area, as conjectured in §1.2. -/

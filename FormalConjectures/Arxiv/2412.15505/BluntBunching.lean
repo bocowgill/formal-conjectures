@@ -18,7 +18,7 @@ module
 public import FormalConjecturesUtil
 
 /-!
-# Blunt bunching in the Rochet–Choné square model
+# Bunching in the Rochet–Choné square model
 
 Buyers' types are uniform on the square $\Omega_a = (a,a+1)^2$. A buyer of type $x$ values
 product $q$ at $x \cdot q$, and the monopolist produces it at cost $\lVert q\rVert^2/2$.
@@ -26,7 +26,7 @@ The optimal allocation is the gradient of the optimal indirect utility.
 
 *Reference:* R. J. McCann, C. Rankin, and K. S. Zhang,
 [The monopolist's free boundary problem in the plane](https://arxiv.org/abs/2412.15505v4),
-equation (1) and Remarks 1.9 and 7.7.
+equations (1) and (11) and Remarks 1.4, 1.9, and 7.7.
 -/
 
 @[expose] public section
@@ -61,14 +61,25 @@ def HasBoundaryRegularity (a : ℝ) (u : Plane → ℝ) : Prop :=
   DifferentiableOn ℝ u (closure (square a)) ∧
     ∃ K, LipschitzOnWith K (gradientWithin u (closure (square a))) (closure (square a))
 
+/-- The types in the closed square that receive allocation $q$. -/
+def allocationFiber (a : ℝ) (u : Plane → ℝ) (q : Plane) : Set Plane :=
+  {x ∈ closure (square a) | gradientWithin u (closure (square a)) x = q}
+
 /-- Blunt bunching occurs when a one-dimensional fiber of the allocation meets the boundary in
 exactly two points. -/
 def HasBluntBunching (a : ℝ) (u : Plane → ℝ) : Prop :=
-  let allocation := gradientWithin u (closure (square a))
   ∃ q : Plane,
-    let fiber := {x ∈ closure (square a) | allocation x = q}
+    let fiber := allocationFiber a u q
     Module.finrank ℝ (affineSpan ℝ fiber).direction = 1 ∧
       (fiber ∩ frontier (square a)).encard = 2
+
+/-- The targeted-bunching region $\Omega_1^+$ consists of interior types with $x_1>x_2$ whose
+allocation fiber is one-dimensional and meets the boundary at exactly one point. -/
+def targetedBunchingRegion (a : ℝ) (u : Plane → ℝ) : Set Plane :=
+  {x ∈ square a | x 1 < x 0 ∧
+    let fiber := allocationFiber a u (gradientWithin u (closure (square a)) x)
+    Module.finrank ℝ (affineSpan ℝ fiber).direction = 1 ∧
+      (fiber ∩ frontier (square a)).encard = 1}
 
 /-- For every $a \ge 0$, the optimal indirect utility on $(a,a+1)^2$ is $C^{1,1}$ up to the
 boundary, as conjectured in Remark 1.9. -/
@@ -84,6 +95,14 @@ theorem blunt_bunching_threshold :
     ∃ a₀ > (0 : ℝ), ∀ (a : ℝ) (u : Plane → ℝ),
       0 < a → IsMinimizer a u → HasBoundaryRegularity a u →
         (HasBluntBunching a u ↔ a₀ < a) := by
+  sorry
+
+/-- For $a>0$, the targeted-bunching region $\Omega_1^+$ of a $C^{1,1}$ minimizer is convex,
+as conjectured in Remark 1.4. The region is empty at $a=0$ by Theorem 1.5. -/
+@[category research open, AMS 35 49 91]
+theorem targeted_bunching_region_convex (a : ℝ) (ha : 0 < a) (u : Plane → ℝ)
+    (hu : IsMinimizer a u) (hr : HasBoundaryRegularity a u) :
+    Convex ℝ (targetedBunchingRegion a u) := by
   sorry
 
 end Arxiv.«2412.15505»

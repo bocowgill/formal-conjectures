@@ -55,13 +55,18 @@ structure Mechanism (m : ℕ) where
 def Mechanism.utility {m : ℕ} (M : Mechanism m) (x z : Fin m → ℝ) : ℝ :=
   (∑ i, x i * M.allocation z i) - M.payment z
 
+/-- On the given report space, allocations are valid probabilities, truthful participation
+gives nonnegative utility, and truthful reporting maximizes utility. -/
+def Mechanism.IsFeasibleOn {m : ℕ} (M : Mechanism m) (reports : Set (Fin m → ℝ)) : Prop :=
+  (∀ x ∈ reports, M.allocation x ∈ unitCube m ∧ 0 ≤ M.utility x x) ∧
+    ∀ x ∈ reports, ∀ z ∈ reports, M.utility x z ≤ M.utility x x
+
 /-- Under the valuation law $\mu$, a feasible mechanism has measurable allocations in the unit
 cube and integrable payment. Truthful reporting is individually rational and maximizes utility
 over all reports. -/
 def Mechanism.IsFeasibleFor {m : ℕ} (M : Mechanism m) (μ : Measure (Fin m → ℝ)) : Prop :=
   Measurable (fun x : unitCube m ↦ M.allocation x) ∧ IntegrableOn M.payment (unitCube m) μ ∧
-    (∀ x ∈ unitCube m, M.allocation x ∈ unitCube m ∧ 0 ≤ M.utility x x) ∧
-    ∀ x ∈ unitCube m, ∀ z ∈ unitCube m, M.utility x z ≤ M.utility x x
+    M.IsFeasibleOn (unitCube m)
 
 /-- Feasibility for independent uniform valuations on the unit cube. -/
 def Mechanism.IsFeasible {m : ℕ} (M : Mechanism m) : Prop :=

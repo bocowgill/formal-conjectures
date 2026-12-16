@@ -55,16 +55,25 @@ structure Mechanism (m : ℕ) where
 def Mechanism.utility {m : ℕ} (M : Mechanism m) (x z : Fin m → ℝ) : ℝ :=
   (∑ i, x i * M.allocation z i) - M.payment z
 
-/-- A feasible mechanism has measurable allocations in the unit cube and integrable payment.
-Truthful reporting is individually rational and maximizes utility over all reports. -/
-def Mechanism.IsFeasible {m : ℕ} (M : Mechanism m) : Prop :=
-  Measurable (fun x : unitCube m ↦ M.allocation x) ∧ IntegrableOn M.payment (unitCube m) ∧
+/-- Under the valuation law $\mu$, a feasible mechanism has measurable allocations in the unit
+cube and integrable payment. Truthful reporting is individually rational and maximizes utility
+over all reports. -/
+def Mechanism.IsFeasibleFor {m : ℕ} (M : Mechanism m) (μ : Measure (Fin m → ℝ)) : Prop :=
+  Measurable (fun x : unitCube m ↦ M.allocation x) ∧ IntegrableOn M.payment (unitCube m) μ ∧
     (∀ x ∈ unitCube m, M.allocation x ∈ unitCube m ∧ 0 ≤ M.utility x x) ∧
     ∀ x ∈ unitCube m, ∀ z ∈ unitCube m, M.utility x z ≤ M.utility x x
 
+/-- Feasibility for independent uniform valuations on the unit cube. -/
+def Mechanism.IsFeasible {m : ℕ} (M : Mechanism m) : Prop :=
+  M.IsFeasibleFor volume
+
+/-- The expected payment under the valuation law $\mu$ and truthful reporting. -/
+noncomputable def Mechanism.revenueFor {m : ℕ} (M : Mechanism m) (μ : Measure (Fin m → ℝ)) : ℝ :=
+  ∫ x in unitCube m, M.payment x ∂μ
+
 /-- The expected payment under independent uniform valuations and truthful reporting. -/
 noncomputable def Mechanism.revenue {m : ℕ} (M : Mechanism m) : ℝ :=
-  ∫ x in unitCube m, M.payment x
+  M.revenueFor volume
 
 /-- The utility of buying bundle $S$ when a bundle of size $r$ costs $p_r$. -/
 def bundleUtility {m : ℕ} (p : ℕ → ℝ) (x : Fin m → ℝ) (S : Finset (Fin m)) : ℝ :=
